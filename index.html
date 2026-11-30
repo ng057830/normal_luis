@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uniforme y Normal — Modelos Continuos (Sesión 8)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="initMath()"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-top">Sesión 8 · Apuntes Interactivos para Luis · Estadística</div>
+      <h1>Uniforme y Normal: Modelos Continuos</h1>
+      <p class="subtitle">
+        Calcula probabilidades como áreas bajo la densidad \(f(x)\), tipifica con \(Z = \frac{X-\mu}{\sigma}\), halla percentiles y contrasta la muestra (\(n=30\)) con la población real (\(N=10\,000\)).
+      </p>
+
+      <nav class="toggle-wrapper" role="tablist" aria-label="Secciones del aplicativo">
+        <button class="toggle-btn active" data-tab="sim" role="tab" aria-selected="true">Simulador Continuo</button>
+        <button class="toggle-btn" data-tab="practice" role="tab" aria-selected="false">Ejercicio Examen</button>
+        <button class="toggle-btn" data-tab="theory" role="tab" aria-selected="false">Teoría y Tipificación</button>
+        <button class="toggle-btn" data-tab="data" role="tab" aria-selected="false">Población vs Muestra</button>
+        <button class="toggle-btn" data-tab="quiz" role="tab" aria-selected="false">Practica (Quiz)</button>
+      </nav>
+    </header>
+
+    <!-- ==========================================
+         PESTAÑA 1: SIMULADOR CONTINUO
+         ========================================== -->
+    <section id="view-sim" class="view active">
+      <div class="scenario-bar">
+        <span class="scenario-label">Modelo activo:</span>
+        <div class="scenario-pills">
+          <button class="scenario-btn active" data-model="normal">🔔 Normal: Demanda \(D \sim N(100, 15)\)</button>
+          <button class="scenario-btn" data-model="uniform">📦 Uniforme: Entrega \(T \sim U(2, 8)\)</button>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <div class="panel-group">
+          <label for="sim-n" class="sr-only">Tamaño muestral a simular</label>
+          <select id="sim-n">
+            <option value="30" selected>Simular muestra n = 30</option>
+            <option value="100">Simular muestra n = 100</option>
+            <option value="500">Simular muestra n = 500</option>
+            <option value="2000">Simular muestra n = 2000</option>
+          </select>
+          <button class="btn btn-main" id="btn-sim-run">▶ Extraer Muestra Aleatoria</button>
+          <button class="btn btn-secondary" id="btn-sim-default">Restaurar Ficha 8</button>
+        </div>
+        <div class="panel-group">
+          <button class="btn btn-clear" id="btn-sim-reset">Limpiar simulación</button>
+        </div>
+      </div>
+
+      <!-- Controles de parámetros -->
+      <div class="params-card" id="params-normal">
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-mu">Media poblacional (<strong>\(\mu\)</strong>)</label>
+            <span class="param-val" id="val-mu">100 kg</span>
+          </div>
+          <input type="range" id="in-mu" min="60" max="140" step="1" value="100">
+        </div>
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-sigma">Desviación típica (<strong>\(\sigma\)</strong>)</label>
+            <span class="param-val" id="val-sigma">15 kg</span>
+          </div>
+          <input type="range" id="in-sigma" min="5" max="30" step="1" value="15">
+        </div>
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-op-n">Evento a calcular</label>
+            <span class="param-val" id="val-event-n">D &gt; 120</span>
+          </div>
+          <div class="cond-controls">
+            <select id="in-op-n">
+              <option value="gt" selected>Mayor que (X &gt; x₁)</option>
+              <option value="lt">Menor que (X &le; x₁)</option>
+              <option value="between">Entre (x₁ &le; X &le; x₂)</option>
+            </select>
+            <input type="number" id="in-x1-n" value="120" step="1" aria-label="Valor x1">
+            <input type="number" id="in-x2-n" value="115" step="1" aria-label="Valor x2" hidden>
+          </div>
+        </div>
+      </div>
+
+      <div class="params-card" id="params-uniform" hidden>
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-a">Mínimo (<strong>\(a\)</strong>)</label>
+            <span class="param-val" id="val-a">2.0 h</span>
+          </div>
+          <input type="range" id="in-a" min="0" max="6" step="0.5" value="2">
+        </div>
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-b">Máximo (<strong>\(b\)</strong>)</label>
+            <span class="param-val" id="val-b">8.0 h</span>
+          </div>
+          <input type="range" id="in-b" min="4" max="14" step="0.5" value="8">
+        </div>
+        <div class="param-item">
+          <div class="param-header">
+            <label for="in-x1-u">Intervalo \([c, d]\)</label>
+            <span class="param-val" id="val-event-u">3.0 &le; T &le; 6.5</span>
+          </div>
+          <div class="cond-controls">
+            <input type="number" id="in-x1-u" value="3.0" step="0.5" aria-label="Límite inferior c">
+            <span style="align-self:center;color:var(--text-muted);font-weight:700;">a</span>
+            <input type="number" id="in-x2-u" value="6.5" step="0.5" aria-label="Límite superior d">
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico SVG de Densidad + Área Sombreada + Población / Simulación -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h3 id="chart-title">Densidad Normal \(f(x)\) y Área de Probabilidad</h3>
+            <p class="chart-sub" id="chart-sub">El área sombreada en azul representa la probabilidad exacta. En gris se superpone la población real de N=10.000.</p>
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="toggle-pop-overlay" checked>
+            <span>Mostrar población N=10.000</span>
+          </label>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="dot dot-theo"></span> Densidad teórica \(f(x)\) y área</span>
+          <span class="legend-item" id="legend-pop"><span class="dot dot-real"></span> Población real (N=10.000)</span>
+          <span class="legend-item" id="legend-sim"><span class="dot dot-sim"></span> Muestra simulada</span>
+        </div>
+        <div class="svg-wrapper" id="density-svg-wrap"></div>
+      </div>
+
+      <!-- Tarjetas de resultados -->
+      <div class="results-grid">
+        <div class="card c-blue">
+          <h3>📐 Modelo Teórico</h3>
+          <div class="big-number" id="theo-prob">9.12 %</div>
+          <p class="card-desc" id="theo-desc">z = (120 − 100) / 15 = 1.3333</p>
+          <div class="mini-stats">
+            <div><span>Esperanza \(\operatorname{E}[X]\):</span> <strong id="theo-mean">100.00</strong></div>
+            <div><span>Varianza / Desv.:</span> <strong id="theo-sd">225.00 / 15.00</strong></div>
+          </div>
+        </div>
+
+        <div class="card c-green">
+          <h3>🧪 Tu Muestra Simulada</h3>
+          <div class="big-number" id="sim-prob">—</div>
+          <p class="card-desc" id="sim-desc">Pulsa «Extraer Muestra Aleatoria» para simular</p>
+          <div class="mini-stats">
+            <div><span>Media muestral \(\bar{x}\):</span> <strong id="sim-mean">—</strong></div>
+            <div><span>Desviación muestral \(s\):</span> <strong id="sim-sd">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card c-purple">
+          <h3>🏛️ Referencia Ficha 8 (CSV)</h3>
+          <div class="big-number" id="ref-prob">9.06 %</div>
+          <p class="card-desc" id="ref-desc">Población N=10.000 (Muestra n=30: 3.33 %)</p>
+          <div class="mini-stats">
+            <div><span>Población \(\mu\) / \(\sigma\):</span> <strong id="ref-pop-stats">99.90 / 14.78</strong></div>
+            <div><span>Muestra \(\bar{x}\) / \(s\):</span> <strong id="ref-samp-stats">98.02 / 12.71</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculadora rápida de percentiles (Normal) -->
+      <div class="percentile-card" id="percentile-box">
+        <div class="percentile-top">
+          <div>
+            <h3>🎯 Calculadora de Percentiles (Destipificación)</h3>
+            <p class="chart-sub">Resuelve preguntas tipo examen: <em>«¿Qué stock cubre la demanda el p % de los días?»</em></p>
+          </div>
+          <div class="percentile-input-wrap">
+            <label for="in-perc">Nivel \(p\):</label>
+            <input type="range" id="in-perc" min="50" max="99" step="1" value="90">
+            <span class="param-val" id="val-perc">90 %</span>
+          </div>
+        </div>
+        <div class="percentile-result" id="percentile-result"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTAÑA 2: EJERCICIO TIPO EXAMEN
+         ========================================== -->
+    <section id="view-practice" class="view">
+      <div class="theory-container">
+        <div class="practice-hero">
+          <div class="practice-tag">Ejercicio Tipo Examen · Ficha 8 (Población N=10.000 y Muestra n=30)</div>
+          <h2>📦 Logística: Tiempo de Entrega \(U(2,8)\) y Demanda Diaria \(N(100,15)\)</h2>
+          <p>
+            <strong>Enunciado:</strong> Una empresa logística registra \(N=10\,000\) jornadas (<code>sesion_08_poblacion.csv</code>) con tiempo de entrega \(T \sim U(2, 8)\) horas y demanda diaria \(D \sim N(100, 15)\) kg. Se extrae la muestra aleatoria <code>sesion_08_muestra.csv</code> (\(n=30\)).
+          </p>
+          <ol class="clean-list">
+            <li>Bajo los modelos teóricos, calcula \(\operatorname{E}[T]\), \(\operatorname{Var}(T)\), \(P(3 \le T \le 6.5)\) y \(P(D > 120)\).</li>
+            <li>Determina el stock diario \(d_{0.90}\) necesario para cubrir la demanda el <strong>90 %</strong> de los días (percentil 90).</li>
+            <li>Con la muestra (\(n=30\)), calcula \(\bar{d}\), \(s_D\) y la proporción muestral de días con \(D > 120\) kg.</li>
+            <li><strong>Contraste con la población real (\(N=10\,000\)):</strong> compara la muestra con \(\mu_D\), \(\sigma_D\), \(P_{\text{pob}}(D > 120)\) y el percentil 90 real.</li>
+          </ol>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.75rem;">
+            <button class="btn btn-main" id="btn-load-normal">▶ Cargar Demanda Normal en Simulador</button>
+            <button class="btn btn-secondary" id="btn-load-uniform">▶ Cargar Entrega Uniforme en Simulador</button>
+          </div>
+        </div>
+
+        <article class="theory-step">
+          <div class="step-num">a</div>
+          <div class="step-body">
+            <h2>Cálculos teóricos en \(U(2,8)\) y \(N(100,15)\)</h2>
+            <p><strong>1. Tiempo de entrega \(T \sim U(2, 8)\):</strong></p>
+            <div class="math-box">
+              \[ \operatorname{E}[T] = \frac{2+8}{2} = 5\text{ h}, \qquad \operatorname{Var}(T) = \frac{(8-2)^2}{12} = 3\text{ h}^2, \qquad P(3 \le T \le 6.5) = \frac{6.5 - 3}{8 - 2} = \frac{3.5}{6} = 0.5833 \]
+            </div>
+            <p><strong>2. Demanda diaria \(D \sim N(100, 15)\):</strong> tipificamos \(120\):</p>
+            <div class="math-box highlight">
+              \[ z = \frac{120 - 100}{15} = 1.3333 \implies P(D > 120) = 1 - \Phi(1.3333) = 1 - 0.9088 = 0.0912 \;(9.12\%) \]
+            </div>
+          </div>
+        </article>
+
+        <article class="theory-step">
+          <div class="step-num">b</div>
+          <div class="step-body">
+            <h2>Stock diario para cubrir el 90 % de los días (Percentil 90)</h2>
+            <p>Buscamos el valor \(z_{0.90}\) en la tabla \(N(0,1)\) tal que \(\Phi(z_{0.90}) = 0.90\): obtenemos \(z_{0.90} = 1.2816\). Destipificamos:</p>
+            <div class="math-box highlight">
+              \[ d_{0.90} = \mu + z_{0.90}\sigma = 100 + 1.2816(15) = 119.22\text{ kg} \]
+            </div>
+          </div>
+        </article>
+
+        <article class="theory-step">
+          <div class="step-num">c</div>
+          <div class="step-body">
+            <h2>Resultados de la muestra aleatoria (\(n = 30\))</h2>
+            <p>A partir de las 30 jornadas de <code>sesion_08_muestra.csv</code> (solo 1 jornada superó los 120 kg, <code>id_pob=9186</code> con 123.584 kg):</p>
+            <div class="math-box">
+              \[ \bar{d} = 98.02\text{ kg}, \qquad s_D = 12.71\text{ kg}, \qquad \hat{P}(D > 120) = \frac{1}{30} = 0.0333 \;(3.33\%) \]
+            </div>
+          </div>
+        </article>
+
+        <article class="theory-step">
+          <div class="step-num">d</div>
+          <div class="step-body">
+            <h2>Contraste con la población real (\(N = 10\,000\))</h2>
+            <p>Al abrir la población completa de 10.000 jornadas (<code>sesion_08_poblacion.csv</code>):</p>
+            <div class="final-banner">
+              <div class="final-banner-label">Parámetros reales de la población (N = 10.000)</div>
+              <div class="final-banner-num">\(\mu_D = 99.90\text{ kg}\) · \(\sigma_D = 14.78\text{ kg}\) · \(P(D>120) = 9.06\%\) · \(q_{90} = 118.91\text{ kg}\)</div>
+              <div class="final-banner-sub">La población finita confirma el modelo teórico \(N(100,15)\); la muestra de \(n=30\) muestra fluctuación muestral esperada en colas.</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTAÑA 3: TEORÍA Y TIPIFICACIÓN
+         ========================================== -->
+    <section id="view-theory" class="view">
+      <div class="theory-container">
+        <div class="theory-callout">
+          <strong>Clave de los modelos continuos:</strong> en cualquier variable continua, la probabilidad de un punto exacto es cero (\(P(X=x_0)=0\)). Toda probabilidad es un <strong>área bajo la densidad \(f(x)\)</strong>.
+        </div>
+
+        <article class="theory-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h2>Distribución Uniforme Continua \(U(a, b)\)</h2>
+            <p>Todos los intervalos de igual longitud dentro de \([a, b]\) tienen exactamente la misma probabilidad. Su densidad es un rectángulo de altura constante:</p>
+            <div class="math-box highlight">
+              \[ f(x) = \frac{1}{b-a} \quad (a \le x \le b), \qquad \operatorname{E}[X] = \frac{a+b}{2}, \qquad \operatorname{Var}(X) = \frac{(b-a)^2}{12} \]
+            </div>
+            <p>Probabilidad de un subintervalo \([c, d] \subseteq [a, b]\): \(P(c \le X \le d) = \dfrac{d-c}{b-a}\).</p>
+          </div>
+        </article>
+
+        <article class="theory-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h2>Distribución Normal \(N(\mu, \sigma)\) y Tipificación \(Z\)</h2>
+            <p>Simétrica y acampanada respecto a \(\mu\). Para consultar una sola tabla universal \(N(0,1)\), transformamos cualquier valor \(x\) en unidades de desviación típica:</p>
+            <div class="math-box highlight">
+              \[ Z = \frac{X - \mu}{\sigma} \sim N(0, 1) \implies P(X \le x) = \Phi\!\left(\frac{x - \mu}{\sigma}\right) \]
+            </div>
+            <p class="note-muted">Prueba mover \(x\) en \(D \sim N(100, 15)\) para ver la tipificación en tiempo real:</p>
+            <div class="k-explorer">
+              <div class="k-explorer-top">
+                <label for="explorer-x">Valor de demanda (<strong>\(x\)</strong>):</label>
+                <input type="range" id="explorer-x" min="55" max="145" step="1" value="120">
+                <span class="param-val" id="explorer-x-val">x = 120 kg</span>
+              </div>
+              <div class="k-explorer-result" id="explorer-x-result"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="theory-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h2>Dudas frecuentes en clase</h2>
+            <ul class="clean-list">
+              <li><strong>¿El segundo parámetro de \(N(\mu, \sigma)\) es la desviación o la varianza?</strong> Hay que revisar siempre la notación del examen: aquí usamos \(\sigma\) (desviación típica). Si un enunciado escribe \(N(100, 225)\) indicando varianza \(\sigma^2=225\), debes sacar \(\sqrt{225}=15\) antes de tipificar.</li>
+              <li><strong>¿Cómo hallo el percentil 90 en una Normal?</strong> Busca primero \(z_{0.90}=1.2816\) en la tabla \(N(0,1)\) y destipifica: \(x_{0.90} = \mu + z_{0.90}\sigma\).</li>
+              <li><strong>¿Qué pasa si sumo dos normales independientes?</strong> Si \(X_1 \sim N(\mu_1,\sigma_1)\) y \(X_2 \sim N(\mu_2,\sigma_2)\), las medias se suman y las <em>varianzas</em> se suman: \(X_1+X_2 \sim N(\mu_1+\mu_2,\; \sqrt{\sigma_1^2+\sigma_2^2})\).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTAÑA 4: POBLACIÓN vs MUESTRA
+         ========================================== -->
+    <section id="view-data" class="view">
+      <div class="data-intro-card">
+        <div>
+          <h2>Muestra aleatoria (\(n=30\)) frente a la Población real (\(N=10\,000\))</h2>
+          <p>
+            Cada fila de <code>sesion_08_muestra.csv</code> conserva su identificador <code>id_pob</code> de la población completa de 10.000 jornadas.
+          </p>
+        </div>
+        <button class="btn btn-main" id="btn-download-csv">⬇ Descargar sesion_08_muestra.csv</button>
+      </div>
+
+      <div class="table-card" style="margin-bottom:1.5rem;">
+        <h3>Resumen comparativo: Teoría vs Población (\(N=10\,000\)) vs Muestra (\(n=30\))</h3>
+        <table class="freq-table">
+          <thead>
+            <tr>
+              <th>Medida</th>
+              <th>Modelo Teórico</th>
+              <th>Población Real (N=10.000)</th>
+              <th>Muestra Aleatoria (n=30)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Entrega \(T\): Media (h)</strong></td><td>5.000</td><td>5.018</td><td>5.110</td></tr>
+            <tr><td><strong>Entrega \(T\): Desviación (h)</strong></td><td>1.732</td><td>1.728</td><td>1.648</td></tr>
+            <tr><td><strong>\(P(3 \le T \le 6.5)\)</strong></td><td>58.33 %</td><td>58.35 %</td><td>60.00 %</td></tr>
+            <tr class="row-highlight"><td><strong>Demanda \(D\): Media (kg)</strong></td><td>100.00</td><td>99.90</td><td>98.02</td></tr>
+            <tr class="row-highlight"><td><strong>Demanda \(D\): Desviación (kg)</strong></td><td>15.00</td><td>14.78</td><td>12.71</td></tr>
+            <tr class="row-highlight"><td><strong>\(P(D > 120)\)</strong></td><td>9.12 %</td><td>9.06 %</td><td>3.33 % (1 de 30)</td></tr>
+            <tr class="row-highlight"><td><strong>Percentil 90 de \(D\) (kg)</strong></td><td>119.22</td><td>118.91</td><td>114.23</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <h3>Los 30 registros exactos de <code>sesion_08_muestra.csv</code></h3>
+        <p class="chart-sub" style="margin-bottom:0.75rem;">Las filas resaltadas superan \(D > 120\) kg.</p>
+        <div style="max-height:360px;overflow-y:auto;">
+          <table class="freq-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>id_pob (1–10.000)</th>
+                <th>entrega_h (h)</th>
+                <th>demanda_kg (kg)</th>
+                <th>¿D &gt; 120?</th>
+              </tr>
+            </thead>
+            <tbody id="sample-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PESTAÑA 5: QUIZ DE REPASO
+         ========================================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-container">
+        <div class="quiz-header">
+          <div>
+            <h2>Repaso tipo examen (Sesión 8)</h2>
+            <p>Comprueba tu dominio de Uniforme, Normal, tipificación y percentiles.</p>
+          </div>
+          <div class="quiz-score-pill" id="quiz-score">Puntuación: 0 / 5</div>
+        </div>
+        <div id="quiz-list"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-secondary" id="btn-quiz-reset">Reiniciar cuestionario</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
